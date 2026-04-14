@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Login Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    button { margin: 10px 0; padding: 10px 20px; font-size: 16px; }
+    .result { margin-top: 20px; color: green; }
+    .error { color: red; }
+  </style>
+</head>
+<body>
+  <h1>Test Social Login</h1>
+  <button onclick="login('google')">Login with Google</button><br>
+  <button onclick="login('github')">Login with GitHub</button><br>
+  <button onclick="login('linkedin')">Login with LinkedIn</button>
+  <div id="result" class="result"></div>
+  <script>
+    async function login(provider) {
+      document.getElementById('result').textContent = '';
+      try {
+        const res = await fetch(`/auth/login/${provider}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ redirectTo: window.location.origin + '/auth/callback' })
+        });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          window.location.href = data.url;
+        } else {
+          document.getElementById('result').textContent = data.error || 'Unknown error';
+          document.getElementById('result').className = 'result error';
+        }
+      } catch (err) {
+        document.getElementById('result').textContent = err.message;
+        document.getElementById('result').className = 'result error';
+      }
+    }
+  </script>
+</body>
+</html>
